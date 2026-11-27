@@ -1709,7 +1709,7 @@ class LegacyMessageListFragment :
     private fun onSpamConfirmed(messages: List<MessageReference>) {
         for ((account, messagesInAccount) in groupMessagesByAccount(messages)) {
             account.spamFolderId?.let { spamFolderId ->
-                move(messagesInAccount, spamFolderId)
+                move(messagesInAccount, spamFolderId, markAsRead = true)
             }
         }
     }
@@ -1749,11 +1749,16 @@ class LegacyMessageListFragment :
         copyOrMove(messages, folderId, FolderOperation.COPY)
     }
 
-    private fun move(messages: List<MessageReference>, folderId: Long) {
-        copyOrMove(messages, folderId, FolderOperation.MOVE)
+    private fun move(messages: List<MessageReference>, folderId: Long, markAsRead: Boolean = false) {
+        copyOrMove(messages, folderId, FolderOperation.MOVE, markAsRead)
     }
 
-    private fun copyOrMove(messages: List<MessageReference>, destinationFolderId: Long, operation: FolderOperation) {
+    private fun copyOrMove(
+        messages: List<MessageReference>,
+        destinationFolderId: Long,
+        operation: FolderOperation,
+        markAsRead: Boolean = false,
+    ) {
         if (!checkCopyOrMovePossible(messages, operation)) return
 
         val folderMap = messages.asSequence()
@@ -1776,6 +1781,7 @@ class LegacyMessageListFragment :
                         folderId,
                         messagesInFolder,
                         destinationFolderId,
+                        markAsRead,
                     )
                 }
 
@@ -1785,6 +1791,7 @@ class LegacyMessageListFragment :
                         folderId,
                         messagesInFolder,
                         destinationFolderId,
+                        markAsRead,
                     )
                 }
 

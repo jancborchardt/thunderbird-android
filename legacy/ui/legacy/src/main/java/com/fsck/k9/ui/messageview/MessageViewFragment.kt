@@ -697,10 +697,11 @@ class MessageViewFragment :
     }
 
     private fun refileMessage(destinationFolderId: Long) {
+        val markAsRead = destinationFolderId == account.spamFolderId
         fragmentListener.performNavigationAfterMessageRemoval()
 
         val sourceFolderId = messageReference.folderId
-        messagingController.moveMessage(account.id, sourceFolderId, messageReference, destinationFolderId)
+        messagingController.moveMessage(account.id, sourceFolderId, messageReference, destinationFolderId, markAsRead)
     }
 
     fun onReply(forceReplyAction: Boolean = false) {

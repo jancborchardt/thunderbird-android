@@ -131,7 +131,9 @@ class NotificationActionService : Service() {
 
             !interactionSettings.isConfirmSpam && messagingController.isMoveCapable(accountId) -> {
                 val sourceFolderId = messageReference.folderId
-                messagingController.moveMessage(accountId, sourceFolderId, messageReference, spamFolderId)
+                messagingController.moveMessage(
+                    accountId, sourceFolderId, messageReference, spamFolderId, markAsRead = true,
+                )
             }
         }
     }

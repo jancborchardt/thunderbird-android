@@ -1812,7 +1812,9 @@ class MessagingController internal constructor(
     fun moveMessages(
         srcAccountId: AccountId, srcFolderId: Long,
         messageReferences: List<MessageReference>, destFolderId: Long,
+        markAsRead: Boolean = false,
     ) {
+        val operation = if (markAsRead) MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ else MoveOrCopyFlavor.MOVE
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
         ) { accountId, _, messages ->
@@ -1823,7 +1825,7 @@ class MessagingController internal constructor(
                     srcFolderId,
                     messages,
                     destFolderId,
-                    MoveOrCopyFlavor.MOVE,
+                    operation,
                 )
             }
         }
@@ -1832,7 +1834,9 @@ class MessagingController internal constructor(
     fun moveMessagesInThread(
         srcAccountId: AccountId, srcFolderId: Long,
         messageReferences: List<MessageReference>, destFolderId: Long,
+        markAsRead: Boolean = false,
     ) {
+        val operation = if (markAsRead) MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ else MoveOrCopyFlavor.MOVE
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
         ) { accountId, _, messages ->
@@ -1842,7 +1846,7 @@ class MessagingController internal constructor(
                     val messagesInThreads = collectMessagesInThreads(accountId, messages)
                     moveOrCopyMessageSynchronous(
                         accountId, srcFolderId, messagesInThreads, destFolderId,
-                        MoveOrCopyFlavor.MOVE,
+                        operation,
                     )
                 } catch (e: MessagingException) {
                     logger.error(TAG, e) { "Exception while moving messages" }
@@ -1851,8 +1855,14 @@ class MessagingController internal constructor(
         }
     }
 
-    fun moveMessage(accountId: AccountId, srcFolderId: Long, message: MessageReference, destFolderId: Long) {
-        moveMessages(accountId, srcFolderId, listOf(message), destFolderId)
+    fun moveMessage(
+        accountId: AccountId,
+        srcFolderId: Long,
+        message: MessageReference,
+        destFolderId: Long,
+        markAsRead: Boolean = false,
+    ) {
+        moveMessages(accountId, srcFolderId, listOf(message), destFolderId, markAsRead)
     }
 
     fun copyMessages(
@@ -1909,7 +1919,7 @@ class MessagingController internal constructor(
     ) {
         try {
             val localStore = localStoreProvider.getInstance(accountId)
-            if (operation == MoveOrCopyFlavor.MOVE && !isMoveCapable(accountId)) {
+            if (operation != MoveOrCopyFlavor.COPY && !isMoveCapable(accountId)) {
                 return
             }
             if (operation == MoveOrCopyFlavor.COPY && !isCopyCapable(accountId)) {

@@ -83,12 +83,14 @@ class MessagingControllerWrapper(
         folderId: Long,
         messages: List<MessageReference>,
         destinationFolderId: Long,
+        markAsRead: Boolean = false,
     ) {
         messagingController.moveMessagesInThread(
             id,
             folderId,
             messages,
             destinationFolderId,
+            markAsRead,
         )
     }
 
@@ -97,12 +99,14 @@ class MessagingControllerWrapper(
         folderId: Long,
         messages: List<MessageReference>,
         destinationFolderId: Long,
+        markAsRead: Boolean = false,
     ) {
         messagingController.moveMessages(
             id,
             folderId,
             messages,
             destinationFolderId,
+            markAsRead,
         )
     }
 
